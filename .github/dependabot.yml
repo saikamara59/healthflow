@@ -17,6 +17,12 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # react and react-dom must move together, and @types/react-dom pins
+      # @types/react, so split PRs fail `npm ci` with ERESOLVE. A dependency joins
+      # the first group it matches, so this sits above the minor/patch group and
+      # also catches major updates.
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
       frontend-minor-and-patch:
         update-types: [minor, patch]
 
