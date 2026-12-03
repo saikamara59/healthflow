@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { ArrowsLeftRight, CaretDown, Check, Info, PencilSimple, SealCheck } from '@phosphor-icons/react';
 import api from '../api/client';
+import { workspaceApi } from '../api/workspace';
 import TopBar from '../components/TopBar';
 import Stars from '../components/ui/Stars';
 import AgentMarkdown from '../components/ui/AgentMarkdown';
@@ -55,7 +56,7 @@ export default function PlanComparisonPage() {
   const [whyOpen, setWhyOpen] = useState(false);
 
   useEffect(() => {
-    api.get('/clients').then((d) => setClientOptions(Array.isArray(d) ? d : [])).catch(() => {});
+    workspaceApi.listLinkableClients().then((d) => setClientOptions(Array.isArray(d) ? d : [])).catch(() => {});
   }, []);
 
   function applyClient(c) {
