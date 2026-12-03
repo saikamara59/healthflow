@@ -1,7 +1,7 @@
 import time
 import uuid
 
-from fastapi import APIRouter, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path
 
 from healthflow_agents.core.models import CLAUDE_MODEL_HAIKU
 from healthflow_agents.tools.cost_estimator import CostEstimator
@@ -14,6 +14,7 @@ from healthflow.agents.wiring import (
     build_network_agent,
     build_translation_agent,
 )
+from healthflow.api.config_router import require_free_text_agents
 from healthflow.auth.tenant_context import current_broker_id
 from healthflow.decisions.recorder import decision_recorder
 from healthflow.memory.session import InMemoryStore
@@ -206,7 +207,7 @@ def estimate_cost(request: EstimateRequest):
     )
 
 
-@router.post("/translate", response_model=TranslateResponse)
+@router.post("/translate", response_model=TranslateResponse, dependencies=[Depends(require_free_text_agents)])
 def translate_coverage(request: TranslateRequest):
     harness.audit.log("tool_called", {"tool": "document_parser", "doc_length": len(request.document_text)})
 
@@ -276,7 +277,7 @@ def calculate_costs(request: CalculateRequest):
     })
 
 
-@router.post("/appeal", response_model=AppealResponse)
+@router.post("/appeal", response_model=AppealResponse, dependencies=[Depends(require_free_text_agents)])
 def generate_appeal(request: AppealRequest):
     harness.audit.log("tool_called", {
         "tool": "appeal_agent",

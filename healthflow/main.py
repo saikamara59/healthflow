@@ -24,6 +24,7 @@ from healthflow.api.middleware import EndpointContextMiddleware, HTTPLoggingMidd
 from healthflow.api.case_middleware import CaseContextMiddleware
 
 from healthflow.api.routes import router
+from healthflow.api.config_router import config_router
 from healthflow.auth.router import auth_router
 from healthflow.auth.sign_in_required import require_sign_in
 from healthflow.auth.admin_router import admin_router
@@ -153,6 +154,7 @@ app.add_middleware(EndpointContextMiddleware)
 app.add_middleware(CaseContextMiddleware)
 
 app.include_router(router)
+app.include_router(config_router)
 app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(drug_router)

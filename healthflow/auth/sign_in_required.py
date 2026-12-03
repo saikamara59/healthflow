@@ -30,6 +30,9 @@ from healthflow.database.models import Broker
 PUBLIC_ROUTES: frozenset[tuple[str, str]] = frozenset({
     # Liveness for Fly and the uptime check; returns no data.
     ("GET", "/health"),
+    # What this environment offers (Demo or not, free-text agents on or off).
+    # The sign-up page needs it before anyone signs in; it holds no Broker data.
+    ("GET", "/config"),
     # Signing in, staying signed in, and signing out. Logout takes the refresh
     # token, so it must work after the access token has expired.
     ("POST", "/auth/login"),

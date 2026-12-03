@@ -34,6 +34,8 @@ import AdminRoute from './components/AdminRoute'
 import DocumentArchivePage from './pages/DocumentArchivePage'
 import DocumentsPage from './pages/DocumentsPage'
 import ComingSoonPage from './pages/ComingSoonPage'
+import FreeTextAgentGate from './components/FreeTextAgentGate'
+import { EnvironmentProvider } from './contexts/EnvironmentContext'
 
 // At `/`, show the public marketing page to logged-out visitors; redirect
 // authenticated users into their workspace so they don't see a sales pitch
@@ -46,6 +48,7 @@ function HomeGate() {
 export default function App() {
   return (
     <BrowserRouter>
+      <EnvironmentProvider>
       <AuthProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
@@ -74,17 +77,17 @@ export default function App() {
             <Route path="clients/:id" element={<ClientProfilePage />} />
             <Route path="compare" element={<PlanComparisonPage />} />
             <Route path="network" element={<NetworkVerificationPage />} />
-            <Route path="translator" element={<CoverageTranslatorPage />} />
+            <Route path="translator" element={<FreeTextAgentGate title="Explain Coverage" icon="explain"><CoverageTranslatorPage /></FreeTextAgentGate>} />
             <Route path="plan" element={<TemporalPlanPage />} />
             <Route path="calculator" element={<CostCalculatorPage />} />
-            <Route path="appeals" element={<ClaimsAppealPage />} />
+            <Route path="appeals" element={<FreeTextAgentGate title="Draft Appeal" icon="appeal"><ClaimsAppealPage /></FreeTextAgentGate>} />
             <Route path="history" element={<ComparisonHistoryPage />} />
             <Route path="leads" element={<LeadsPage />} />
             <Route path="feedback" element={<FeedbackDashboardPage />} />
             <Route path="analytics" element={<AnalyticsPage />} />
             <Route path="activity" element={<ActivityPage />} />
             <Route path="approvals" element={<ComingSoonPage group="Daily" title="Approvals" icon="approve" description="Every action that needs your sign-off before it happens." />} />
-            <Route path="ask" element={<ComingSoonPage group="AI Tools" title="Ask HealthFlow" icon="ask" description="Ask questions about a client's coverage in plain language." />} />
+            <Route path="ask" element={<FreeTextAgentGate title="Ask HealthFlow" icon="ask"><ComingSoonPage group="AI Tools" title="Ask HealthFlow" icon="ask" description="Ask questions about a client's coverage in plain language." /></FreeTextAgentGate>} />
             <Route path="connectors" element={<ComingSoonPage group="Settings" title="Connectors" icon="connect" description="Connect your email, calendar, and carrier portals." />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="support" element={<SupportPage />} />
@@ -99,6 +102,7 @@ export default function App() {
           </Route>
         </Routes>
       </AuthProvider>
+      </EnvironmentProvider>
     </BrowserRouter>
   )
 }

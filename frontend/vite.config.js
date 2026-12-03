@@ -40,6 +40,7 @@ export default defineConfig({
       '/estimate': proxyToBackend,
       '/plans': proxyToBackend,
       '/health': proxyToBackend,
+      '/config': proxyToBackend,
       '/history': proxyToBackend,
       '/feedback': proxyToBackend,
       '/decisions': proxyToBackend,
