@@ -329,12 +329,12 @@ async def _seed_documents():
     from healthflow.database.config import async_session_factory
     from healthflow.database.models import Broker
     from healthflow.workspace.demo_documents import seed_demo_documents
-    from healthflow.workspace.document_storage import S3DocumentStorage
+    from healthflow.workspace.document_storage import storage_from_environment
 
     async with async_session_factory() as session:
         with system_context("seed checked-in synthetic demo Documents"):
             broker = (await session.scalars(select(Broker).where(Broker.email == BROKER["email"]))).one()
-            count = await seed_demo_documents(session, S3DocumentStorage.from_environment(), broker.id)
+            count = await seed_demo_documents(session, storage_from_environment(), broker.id)
             print(f"  Synthetic Documents created: {count}")
 
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { workspaceApi } from '../../api/workspace'
 import { dateInZone, localToUtc } from '../../api/workspaceTime'
+import DemoNotice from '../DemoNotice'
 
 export default function QuickCreateModal({ mode, initialValues = {}, clients = [], organizations = [], timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', onClose, onCreated }) {
   const dialogRef = useRef(null)
@@ -53,6 +54,7 @@ export default function QuickCreateModal({ mode, initialValues = {}, clients = [
 
   return <dialog ref={dialogRef} className="workspace-dialog" aria-labelledby="quick-create-title"><form onSubmit={submit}>
     <div className="between"><h2 id="quick-create-title">New {mode === 'task' ? 'Task' : 'Appointment'}</h2><button type="button" className="btn icon ghost" aria-label="Close" onClick={onClose}>×</button></div><p className="workspace-small">Times use {timeZone}.</p>
+    <DemoNotice />
     <label>{mode === 'task' ? 'Task title' : 'Appointment title'}<input ref={titleRef} value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={300} /></label>
     <label>Notes<textarea value={notes} onChange={(event) => setNotes(event.target.value)} rows={3} maxLength={6000} /></label>
     {suggestedClient && <div className="workspace-link-suggestion" role="note"><div><strong>Suggested Client</strong><span>{suggestedClient.full_name}</span><small>This sample suggestion is not linked until you confirm it.</small></div>{suggestedClientConfirmed ? <span className="workspace-link-confirmed">Client link confirmed: {suggestedClient.full_name}</span> : <button type="button" className="btn sm" onClick={() => setClientId(suggestedClient.id)} aria-label={`Confirm Client link for ${suggestedClient.full_name}`}>Confirm Client link</button>}</div>}

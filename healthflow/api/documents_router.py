@@ -3,7 +3,6 @@
 import os
 import re
 from datetime import datetime
-from pathlib import Path
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
@@ -17,7 +16,7 @@ from healthflow.auth.dependencies import get_current_broker
 from healthflow.database.config import get_db
 from healthflow.database.models import Broker, Document
 from healthflow.workspace.document_service import DEFAULT_MAX_BYTES, DocumentService, TargetType
-from healthflow.workspace.document_storage import LocalDocumentStorage, S3DocumentStorage
+from healthflow.workspace.document_storage import storage_from_environment
 
 documents_router = APIRouter(tags=["documents"])
 
@@ -30,11 +29,7 @@ def configure_documents(app):
     max_bytes = int(os.getenv("DOCUMENT_MAX_BYTES", str(DEFAULT_MAX_BYTES)))
     if max_bytes < 1:
         raise ValueError("DOCUMENT_MAX_BYTES must be positive")
-    storage = None
-    if os.getenv("DOCUMENT_STORAGE_BUCKET"):
-        storage = S3DocumentStorage.from_environment()
-    elif os.getenv("DOCUMENT_STORAGE_DIRECTORY"):
-        storage = LocalDocumentStorage(Path(os.environ["DOCUMENT_STORAGE_DIRECTORY"]))
+    storage = storage_from_environment()
     app.state.document_service = DocumentService(storage, upload_enabled=enabled, max_bytes=max_bytes)
     app.state.document_max_bytes = max_bytes
 

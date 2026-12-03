@@ -5,6 +5,7 @@ import BrandLogo from '../components/ui/BrandLogo'
 import BrandWordmark from '../components/ui/BrandWordmark'
 import '../home-v2.css'
 import '../login-v2.css'
+import DemoNotice from '../components/DemoNotice'
 
 /** Authenticates a broker and routes successful sign-ins to the workspace. */
 export default function LoginPage() {
@@ -128,6 +129,7 @@ export default function LoginPage() {
             <h1 className="auth-title">
               {isRegisterMode ? 'Create your workspace' : 'Sign in to your workspace'}
             </h1>
+            {isRegisterMode && <DemoNotice />}
             <p className="auth-sub">
               {isRegisterMode
                 ? 'For licensed Medicare brokers and agencies.'

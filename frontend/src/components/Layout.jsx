@@ -4,6 +4,7 @@ import Sidebar from './Sidebar';
 import NotificationPanel from './NotificationPanel';
 import WorkspaceSearch from './workspace/WorkspaceSearch';
 import { WorkingWithProvider } from '../contexts/WorkingWithContext';
+import DemoNotice from './DemoNotice';
 
 export const LayoutContext = { sidebarOpen: false };
 
@@ -31,6 +32,7 @@ export default function Layout() {
     <div className="app">
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="main">
+        <DemoNotice banner />
         <Outlet context={{
           openMenu: () => setSidebarOpen(true),
           openNotifications: () => setNotificationsOpen(true),
