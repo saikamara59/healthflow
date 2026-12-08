@@ -120,11 +120,12 @@ def test_every_app_page_that_shares_a_path_with_an_api_route_is_served_as_the_ap
 
     from healthflow.api.spa_document_middleware import is_spa_path
     from healthflow.main import app
+    from healthflow.tests.routes import registered_routes
 
     repo = Path(__file__).resolve().parents[3]
     pages = set(re.findall(r'path="([^"]+)"', (repo / "frontend" / "src" / "App.jsx").read_text()))
     api_get_routes = [
-        route.path for route in app.routes
+        route.path for route in registered_routes(app.routes)
         if "GET" in getattr(route, "methods", set()) and not route.path.startswith("/{")
     ]
     unhandled = []

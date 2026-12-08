@@ -20,6 +20,7 @@ from healthflow.auth.tenant_context import current_broker_id
 from healthflow.database.config import get_db
 from healthflow.main import app
 from healthflow.tests.api.test_enrollments import _headers
+from healthflow.tests.routes import registered_routes
 
 # Answers that count as a refusal for an anonymous caller.
 REFUSED = {401, 403}
@@ -47,7 +48,7 @@ def _api_routes() -> list[tuple[str, APIRoute]]:
     # methods of its own, and CORS preflights never reach routing.
     return [
         (method, route)
-        for route in app.routes
+        for route in registered_routes(app.routes)
         if isinstance(route, APIRoute)
         for method in sorted(route.methods)
     ]
@@ -77,6 +78,12 @@ async def test_an_expired_or_malformed_token_is_refused_on_an_agent_route(client
     assert response.status_code == 401
 
 
+def test_the_route_walk_finds_the_api():
+    """If a FastAPI upgrade hides routes from the walk, every test here would pass vacuously."""
+    paths = {route.path for _, route in _api_routes()}
+    assert {"/compare", "/translate", "/clients", "/auth/login", "/temporal/plan"} <= paths
+
+
 def test_the_public_list_names_only_routes_that_exist():
     registered = {(method, route.path) for method, route in _api_routes()}
 
@@ -89,7 +96,7 @@ def test_only_api_routes_and_static_assets_are_registered():
     """Docs pages and other non-API routes skip FastAPI dependencies, so they are not allowed by default."""
     others = [
         getattr(route, "path", repr(route))
-        for route in app.routes
+        for route in registered_routes(app.routes)
         if not isinstance(route, APIRoute)
         and not (isinstance(route, Mount) and route.path == "/assets")
     ]
@@ -181,7 +188,7 @@ async def test_a_failed_commit_after_sign_in_still_clears_the_broker(client, db_
     """
     headers = await _headers(client, "sign-in-required-commit@example.com")
     token = headers["Authorization"].removeprefix("Bearer ")
-    translate = next(route for route in app.routes if isinstance(route, APIRoute) and route.path == "/translate")
+    translate = next(route for route in registered_routes(app.routes) if isinstance(route, APIRoute) and route.path == "/translate")
     request = Request({"type": "http", "method": "POST", "path": "/translate", "headers": [], "route": translate})
 
     async with db_session_factory() as session:
