@@ -9,6 +9,10 @@ account and everything created in the Demo (healthflow/workspace/demo_reset.py),
 then runs seed.py, which restores the demo Broker's Clients and Demo Documents
 through the running app.
 
+Agent sessions held in the running API process's memory are not reachable
+from here; the workflow restarts the app afterwards to clear them. When running
+this by hand, restart the app too: flyctl apps restart healthflow-demo
+
 Exits non-zero on any failure, so the scheduled workflow fails and GitHub
 notifies the repository owner. Safe to run again after a failure.
 """

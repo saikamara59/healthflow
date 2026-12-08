@@ -154,3 +154,14 @@ def test_workflows_keep_read_only_tokens_and_avoid_pull_request_target():
         triggers = _triggers(workflow)
         assert "pull_request_target" not in triggers, f"{path.name} runs untrusted code with secrets"
         assert workflow.get("permissions") == {"contents": "read"}, f"{path.name} must default to read-only"
+
+
+def test_demo_reset_restarts_the_app_to_clear_in_memory_agent_sessions():
+    # The reset cannot reach the API process's in-memory session store, so the
+    # workflow restarts the Demo after a successful reset (HF-1).
+    steps = _workflow("demo-reset.yml")["jobs"]["reset"]["steps"]
+    runs = [step.get("run", "") for step in steps]
+    reset = next(i for i, run in enumerate(runs) if "scripts.reset_demo" in run)
+    restart = next(i for i, run in enumerate(runs) if "flyctl apps restart healthflow-demo" in run)
+    assert restart > reset
+    assert "if" not in steps[restart], "restart only after a successful reset"

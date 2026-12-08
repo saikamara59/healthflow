@@ -68,3 +68,41 @@ def test_a_free_text_agent_runs_when_switched_on(monkeypatch):
 
     assert response.status_code == 200
     build.assert_called_once()
+
+
+TEMPORAL_AGENT = "healthflow.agents.temporal_awareness.routes.TemporalAwarenessAgent"
+
+
+@pytest.fixture
+def broker_signed_in():
+    """/temporal/plan asks for the Broker itself, beyond the app-wide requirement."""
+    from healthflow.auth.dependencies import get_current_broker
+    app.dependency_overrides[get_current_broker] = lambda: MagicMock()
+    yield
+    app.dependency_overrides.pop(get_current_broker, None)
+
+
+@pytest.mark.usefixtures("agents_off", "broker_signed_in")
+def test_free_text_deadline_planning_refuses_when_switched_off():
+    with patch(TEMPORAL_AGENT) as build:
+        response = client.post("/temporal/plan", json={"description": "My client lost their job last week."})
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == FREE_TEXT_AGENTS_OFF
+    # The description never reached the classifier.
+    build.assert_not_called()
+
+
+@pytest.mark.usefixtures("agents_off", "broker_signed_in")
+def test_structured_deadline_planning_still_works_when_switched_off():
+    with patch(TEMPORAL_AGENT) as build:
+        build.return_value.generate_plan.return_value = {
+            "event_type": "sep_job_loss", "trigger_date": "2026-12-01", "deadline": "2027-01-30",
+            "days_remaining": 53, "urgency": "medium", "actions": [],
+        }
+        response = client.post(
+            "/temporal/plan", json={"event": {"event_type": "sep_job_loss", "trigger_date": "2026-12-01"}},
+        )
+
+    assert response.status_code != 503
+    build.assert_called_once()

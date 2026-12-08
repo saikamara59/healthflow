@@ -10,8 +10,9 @@ from healthflow.environment import free_text_agents_enabled, is_demo
 config_router = APIRouter(tags=["config"])
 
 FREE_TEXT_AGENTS_OFF = (
-    "Draft Appeal, Explain Coverage, and Ask HealthFlow are switched off in this "
-    "environment. Compare Plans, Estimate Costs, and Check Network still work."
+    "Draft Appeal, Explain Coverage, Ask HealthFlow, and free-text deadline planning "
+    "are switched off in this environment. Compare Plans, Estimate Costs, Check "
+    "Network, and structured deadline planning still work."
 )
 
 
