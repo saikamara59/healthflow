@@ -19,6 +19,20 @@ test('sign-up in the Demo tells visitors to use invented information', async ({ 
   await expect(page.getByText(RESET)).toBeVisible()
 })
 
+test('a failed /config is retried, so the Demo notice still appears', async ({ page }) => {
+  let calls = 0
+  await page.route('**/config', (route) => {
+    calls += 1
+    return calls === 1
+      ? route.fulfill({ status: 500, body: 'unavailable' })
+      : route.fulfill({ json: { demo: true, free_text_agents_enabled: true } })
+  })
+  await page.goto('/login?mode=register')
+  // The first retry waits one second.
+  await expect(page.getByText(NOTICE)).toBeVisible({ timeout: 5000 })
+  expect(calls).toBeGreaterThanOrEqual(2)
+})
+
 const DEMO_FORMS = [
   { name: 'Add Client', path: '/clients/new' },
   { name: 'Explain Coverage', path: '/translator' },

@@ -411,7 +411,13 @@ Logfire is an optional, metadata-only view. Earlier calls are not backfilled.
 
 ## CLI
 
+Every command calls the API as a signed-in Broker. Sign in with
+`POST /auth/login` and put the returned `access_token` in `HEALTHFLOW_TOKEN`
+(or pass `--token` before the command). Access tokens are short-lived; sign in
+again when the CLI says the token was refused.
+
 ```bash
+export HEALTHFLOW_TOKEN=<access_token from POST /auth/login>
 python -m healthflow.cli compare --zip-code 10001 --age 65 --income low
 python -m healthflow.cli estimate --plan-id H3312-034 --item Metformin --type medication
 python -m healthflow.cli calculate --zip-code 10001 --income low --doctor-visits 12

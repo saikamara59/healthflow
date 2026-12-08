@@ -46,7 +46,7 @@ def test_verify_with_zip_code(mock_post):
     mock_resp.raise_for_status.return_value = None
     mock_post.return_value = mock_resp
 
-    runner = CliRunner()
+    runner = CliRunner(env={"HEALTHFLOW_TOKEN": "test-token"})
     result = runner.invoke(cli, [
         "verify",
         "--zip-code", "10001",
@@ -68,7 +68,7 @@ def test_verify_with_session_id(mock_post):
     mock_resp.raise_for_status.return_value = None
     mock_post.return_value = mock_resp
 
-    runner = CliRunner()
+    runner = CliRunner(env={"HEALTHFLOW_TOKEN": "test-token"})
     result = runner.invoke(cli, [
         "verify",
         "--session-id", "test-session-123",
@@ -80,7 +80,7 @@ def test_verify_with_session_id(mock_post):
 
 
 def test_verify_missing_session_and_zip():
-    runner = CliRunner()
+    runner = CliRunner(env={"HEALTHFLOW_TOKEN": "test-token"})
     result = runner.invoke(cli, [
         "verify",
         "--providers", "Dr. Sarah Chen:1234567890",
@@ -96,7 +96,7 @@ def test_verify_displays_formulary_info(mock_post):
     mock_resp.raise_for_status.return_value = None
     mock_post.return_value = mock_resp
 
-    runner = CliRunner()
+    runner = CliRunner(env={"HEALTHFLOW_TOKEN": "test-token"})
     result = runner.invoke(cli, [
         "verify",
         "--zip-code", "10001",
@@ -115,7 +115,7 @@ def test_verify_displays_recommendation(mock_post):
     mock_resp.raise_for_status.return_value = None
     mock_post.return_value = mock_resp
 
-    runner = CliRunner()
+    runner = CliRunner(env={"HEALTHFLOW_TOKEN": "test-token"})
     result = runner.invoke(cli, [
         "verify",
         "--zip-code", "10001",
@@ -125,3 +125,43 @@ def test_verify_displays_recommendation(mock_post):
     assert result.exit_code == 0
     assert "RECOMMENDATION" in result.output
     assert "best network coverage" in result.output
+
+
+@patch("healthflow.cli.httpx.post")
+def test_every_request_carries_the_sign_in_token(mock_post):
+    mock_resp = MagicMock()
+    mock_resp.status_code = 200
+    mock_resp.json.return_value = MOCK_VERIFY_RESPONSE
+    mock_post.return_value = mock_resp
+
+    result = CliRunner(env={"HEALTHFLOW_TOKEN": "test-token"}).invoke(cli, [
+        "verify", "--session-id", "s", "--providers", "Dr. Sarah Chen:1234567890",
+    ])
+
+    assert result.exit_code == 0
+    assert mock_post.call_args.kwargs["headers"] == {"Authorization": "Bearer test-token"}
+
+
+@patch("healthflow.cli.httpx.post")
+def test_without_a_token_the_cli_explains_how_to_sign_in(mock_post):
+    result = CliRunner(env={"HEALTHFLOW_TOKEN": ""}).invoke(cli, [
+        "verify", "--session-id", "s", "--providers", "Dr. Sarah Chen:1234567890",
+    ])
+
+    assert result.exit_code == 1
+    assert "not signed in" in result.output
+    mock_post.assert_not_called()
+
+
+@patch("healthflow.cli.httpx.post")
+def test_a_refused_token_says_to_sign_in_again(mock_post):
+    mock_resp = MagicMock()
+    mock_resp.status_code = 401
+    mock_post.return_value = mock_resp
+
+    result = CliRunner(env={"HEALTHFLOW_TOKEN": "expired"}).invoke(cli, [
+        "verify", "--session-id", "s", "--providers", "Dr. Sarah Chen:1234567890",
+    ])
+
+    assert result.exit_code == 1
+    assert "Sign in again" in result.output

@@ -245,6 +245,36 @@ CLIENTS = [
 ]
 
 
+def create_clients(headers, existing_names):
+    """Create every seed Client not already present.
+
+    Returns (created, skipped, failed) where failed lists the names the API
+    refused, so the caller can fail visibly instead of reporting success.
+    """
+    created = 0
+    skipped = 0
+    failed = []
+    for client in CLIENTS:
+        if client["full_name"] in existing_names:
+            skipped += 1
+            continue
+        try:
+            resp = httpx.post(f"{BASE_URL}/clients", json=client, headers=headers)
+        except httpx.HTTPError as exc:
+            print(f"  ✗ {client['full_name']}: {type(exc).__name__}")
+            failed.append(client["full_name"])
+            continue
+        if resp.status_code == 201:
+            doc_count = len(client.get("doctors", []))
+            rx_count = len(client.get("prescriptions", []))
+            print(f"  ✓ {client['full_name']} ({client['zip_code']}) — {doc_count} docs, {rx_count} Rx")
+            created += 1
+        else:
+            print(f"  ✗ {client['full_name']}: {resp.status_code}")
+            failed.append(client["full_name"])
+    return created, skipped, failed
+
+
 def main():
     print("Seeding HealthFlow database...")
     print(f"API: {BASE_URL}")
@@ -287,21 +317,7 @@ def main():
         existing.raise_for_status()
         existing_names.update(c["full_name"] for c in existing.json())
 
-    # Create clients (skip duplicates)
-    created = 0
-    skipped = 0
-    for client in CLIENTS:
-        if client["full_name"] in existing_names:
-            skipped += 1
-            continue
-        resp = httpx.post(f"{BASE_URL}/clients", json=client, headers=headers)
-        if resp.status_code == 201:
-            doc_count = len(client.get("doctors", []))
-            rx_count = len(client.get("prescriptions", []))
-            print(f"  ✓ {client['full_name']} ({client['zip_code']}) — {doc_count} docs, {rx_count} Rx")
-            created += 1
-        else:
-            print(f"  ✗ {client['full_name']}: {resp.status_code}")
+    created, skipped, failed = create_clients(headers, existing_names)
 
     print()
     print("=" * 50)
@@ -311,6 +327,8 @@ def main():
     print(f"  Created: {created} new clients")
     if skipped:
         print(f"  Skipped: {skipped} (already exist)")
+    if failed:
+        print(f"  Failed: {len(failed)}")
     print(f"  Total clients: {len(CLIENTS)}")
     print()
     print(f"  Demo broker: {BROKER['email']} (password from DEMO_BROKER_PASSWORD)")
@@ -321,6 +339,13 @@ def main():
         except Exception:
             print("Synthetic Document seeding failed; deployment requires operator attention.", file=sys.stderr)
             sys.exit(1)
+
+    if failed:
+        # Exit non-zero so the nightly Demo reset (scripts/reset_demo.py) and
+        # deploys fail visibly instead of announcing a seeded state that is not.
+        print(f"Seeding FAILED for {len(failed)} clients: {', '.join(failed)}. Run it again; "
+              "existing clients are skipped.", file=sys.stderr)
+        sys.exit(1)
 
 
 async def _seed_documents():

@@ -6,10 +6,40 @@ import httpx
 BASE_URL = "http://localhost:8000"
 
 
+TOKEN_ENV = "HEALTHFLOW_TOKEN"
+
+
 @click.group()
-def cli():
+@click.option(
+    "--token",
+    envvar=TOKEN_ENV,
+    default=None,
+    help=f"Access token from POST /auth/login. Defaults to ${TOKEN_ENV}.",
+)
+@click.pass_context
+def cli(ctx, token):
     """HealthFlow — AI-powered Medicare plan comparison tool."""
-    pass
+    ctx.obj = {"token": token}
+
+
+def _auth_headers() -> dict[str, str]:
+    """Every tool route requires a signed-in Broker (HF-3)."""
+    token = click.get_current_context().find_root().obj.get("token")
+    if not token:
+        click.echo(
+            f"Error: not signed in. Sign in with POST {BASE_URL}/auth/login and set "
+            f"{TOKEN_ENV} to the access_token it returns (or pass --token)."
+        )
+        sys.exit(1)
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _post(path: str, payload: dict, timeout: float) -> httpx.Response:
+    response = httpx.post(f"{BASE_URL}{path}", json=payload, headers=_auth_headers(), timeout=timeout)
+    if response.status_code == 401:
+        click.echo(f"Error: the token was refused (expired or invalid). Sign in again and update {TOKEN_ENV}.")
+        sys.exit(1)
+    return response
 
 
 @cli.command()
@@ -34,7 +64,7 @@ def compare(zip_code: str, age: int, income: str, medications: str, procedures: 
     }
 
     try:
-        response = httpx.post(f"{BASE_URL}/compare", json=payload, timeout=30.0)
+        response = _post("/compare", payload, timeout=30.0)
         response.raise_for_status()
     except httpx.ConnectError:
         click.echo("Error: Cannot connect to HealthFlow API. Is the server running?")
@@ -92,7 +122,7 @@ def estimate(plan_id: str, item: str, item_type: str):
     payload = {"plan_id": plan_id, "item_name": item, "item_type": item_type}
 
     try:
-        response = httpx.post(f"{BASE_URL}/estimate", json=payload, timeout=10.0)
+        response = _post("/estimate", payload, timeout=10.0)
         response.raise_for_status()
     except httpx.ConnectError:
         click.echo("Error: Cannot connect to HealthFlow API. Is the server running?")
@@ -175,7 +205,7 @@ def calculate(session_id: str, zip_code: str, income: str, doctor_visits: int, p
             )
 
     try:
-        response = httpx.post(f"{BASE_URL}/calculate", json=payload, timeout=30.0)
+        response = _post("/calculate", payload, timeout=30.0)
         response.raise_for_status()
     except httpx.ConnectError:
         click.echo("Error: Cannot connect to HealthFlow API. Is the server running?")
@@ -246,7 +276,7 @@ def appeal(denial_text: str, context: str):
     }
 
     try:
-        response = httpx.post(f"{BASE_URL}/appeal", json=payload, timeout=60.0)
+        response = _post("/appeal", payload, timeout=60.0)
         response.raise_for_status()
     except httpx.ConnectError:
         click.echo("Error: Cannot connect to HealthFlow API. Is the server running?")
@@ -336,7 +366,7 @@ def verify(session_id: str, zip_code: str, income: str, providers: str, prescrip
             payload["prescriptions"].append(item)
 
     try:
-        response = httpx.post(f"{BASE_URL}/verify", json=payload, timeout=30.0)
+        response = _post("/verify", payload, timeout=30.0)
         response.raise_for_status()
     except httpx.ConnectError:
         click.echo("Error: Cannot connect to HealthFlow API. Is the server running?")
