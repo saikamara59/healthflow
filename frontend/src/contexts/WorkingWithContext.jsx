@@ -85,20 +85,40 @@ export function useWorkingWith() {
 /**
  * Prefill a Tool from Working With: when the Tool opens with a focus, and again
  * when the focus changes. Clearing calls onClear so the Tool keeps its inputs.
+ *
+ * Returns pickClient for the Tool's own Prefill from client. A Client picked
+ * there overrides Working With for this Tool until the focus changes, even if
+ * Working With's Client list only arrives after the pick (a slow network after
+ * a page load), so the Broker's own choice is never silently replaced.
  */
 export function useWorkingWithPrefill(applyClient, onClear) {
-  const { client } = useWorkingWith();
+  const { clientId, client } = useWorkingWith();
   // Keyed by id and last update, so an edited Client's fresh details are applied
   // too, not just a change of Client.
   const focusKey = client ? `${client.id}:${client.updated_at}` : '';
-  const latest = useRef({ applyClient, onClear, client });
-  latest.current = { applyClient, onClear, client };
+  const latest = useRef({ applyClient, onClear, client, clientId });
+  latest.current = { applyClient, onClear, client, clientId };
   const applied = useRef(null);
+  // The Working With focus (a Client id, or '' for none) in place when the Tool's
+  // own picker was last used; null when the Tool follows Working With.
+  const overridden = useRef(null);
   useEffect(() => {
     if (focusKey === applied.current) return;
     const firstRun = applied.current === null;
     applied.current = focusKey;
-    if (focusKey) latest.current.applyClient(latest.current.client);
-    else if (!firstRun) latest.current.onClear?.();
+    const { client: focused } = latest.current;
+    if (focused) {
+      if (overridden.current === focused.id) return;
+      overridden.current = null;
+      latest.current.applyClient(focused);
+    } else if (!firstRun) {
+      // Clearing the focus keeps a Client the Tool picked itself.
+      if (overridden.current !== null) overridden.current = '';
+      else latest.current.onClear?.();
+    }
   }, [focusKey]);
+  return useCallback((picked) => {
+    overridden.current = latest.current.clientId;
+    latest.current.applyClient(picked);
+  }, []);
 }

@@ -44,7 +44,7 @@ export default function CostCalculatorPage() {
     setProcs((c.procedures || []).map((name) => ({ name, count: 1 })));
   }
   // Working With prefills this Tool; its own Prefill from client overrides it here only.
-  useWorkingWithPrefill(applyClient, () => setClientId(''));
+  const pickClient = useWorkingWithPrefill(applyClient, () => setClientId(''));
 
   async function run() {
     setError('');
@@ -95,7 +95,7 @@ export default function CostCalculatorPage() {
 
         <form className="card workspace-section workspace-inline-form cp-form" onSubmit={(e) => { e.preventDefault(); if (zipOk) run(); }} noValidate>
           <div className="ws-grid4">
-            <ClientPrefill clients={clients} value={clientId} onPick={applyClient} />
+            <ClientPrefill clients={clients} value={clientId} onPick={pickClient} />
             <label>ZIP code
               <input value={zip} onChange={(e) => setZip(e.target.value)} inputMode="numeric" maxLength={5} aria-invalid={!zipOk} />
               {!zipOk && <span className="td-err">Enter a 5-digit ZIP.</span>}
