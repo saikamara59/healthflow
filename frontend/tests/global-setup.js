@@ -1,11 +1,7 @@
 import { spawnSync } from 'node:child_process'
-import { COMPOSE_FILES, agentsToken, seedArgs, upArgs } from './compose-stack.js'
+import { COMPOSE_FILES, agentsToken, composeEnv, seedArgs, upArgs } from './compose-stack.js'
 
-const COMPOSE_ENV = {
-  ...process.env,
-  ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || 'test-key-not-used',
-  JWT_SECRET: process.env.JWT_SECRET || 'test-secret',
-}
+const COMPOSE_ENV = composeEnv(process.env)
 
 function dumpLogs() {
   spawnSync('docker', ['compose', ...COMPOSE_FILES, 'logs', 'backend', 'seed'], {

@@ -119,6 +119,7 @@ test('switching Working With re-prefills an open Tool and keeps results already 
   await page.goto('/today')
   await workingWith(page).selectOption(marjorie.id)
   await page.goto('/calculator')
+  await expect(page.getByLabel('ZIP code')).toHaveValue('10025')
   await page.getByRole('button', { name: /Estimate cost/ }).click()
   await expect(page.locator('.cost-table tbody tr').first()).toContainText('Sample Plan (HMO)')
 
@@ -139,6 +140,32 @@ test('a Tool’s own Prefill from client overrides that Tool only', async ({ aut
 
   await page.goto('/network')
   await expect(page.getByLabel('ZIP code')).toHaveValue('10025')
+})
+
+// Wait until React has run the effects of the last render, so a late prefill has had its chance.
+const afterEffects = (page) => page.evaluate(() => new Promise((resolve) => {
+  requestAnimationFrame(() => requestAnimationFrame(resolve))
+}))
+
+test('Working With loading late does not undo a Tool’s own Prefill from client', async ({ authedPage: page, authedSession }) => {
+  const { marjorie, ines } = await setup(page, authedSession)
+  await page.goto('/today')
+  await workingWith(page).selectOption(marjorie.id)
+
+  // On a slow network Working With's Client list can arrive after the Broker has
+  // already picked a Client in the Tool itself. Hold it back so that always happens.
+  await page.route((url) => url.pathname === '/clients' && url.searchParams.get('linkable') === 'true', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+  await page.goto('/calculator')
+  await page.getByLabel('Prefill from client').selectOption(ines.id)
+  await expect(page.getByLabel('ZIP code')).toHaveValue('60614')
+
+  await expect(workingWith(page)).toHaveValue(marjorie.id)
+  await afterEffects(page)
+  await expect(page.getByLabel('ZIP code')).toHaveValue('60614')
+  await expect(page.getByLabel('Prefill from client')).toHaveValue(ines.id)
 })
 
 // Review findings on #101. These navigate inside the app (no reload), so the
@@ -188,6 +215,8 @@ test('Compare results stay bound to the Client they were run for', async ({ auth
   await page.goto('/today')
   await workingWith(page).selectOption(marjorie.id)
   await page.goto('/compare')
+  // After a page load Working With's prefill lands a moment later; run once it has.
+  await expect(page.getByLabel('ZIP code')).toHaveValue('10025')
   await page.getByRole('button', { name: 'Compare plans' }).click()
   await expect(page.locator('.eyebrow')).toContainText('Marjorie Calloway, ZIP 10025')
 

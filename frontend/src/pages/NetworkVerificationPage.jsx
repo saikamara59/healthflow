@@ -40,7 +40,7 @@ export default function NetworkVerificationPage() {
     setRx(c.prescriptions || []);
   }
   // Working With prefills this Tool; its own Prefill from client overrides it here only.
-  useWorkingWithPrefill(applyClient, () => setClientId(''));
+  const pickClient = useWorkingWithPrefill(applyClient, () => setClientId(''));
 
   async function run() {
     setError('');
@@ -93,7 +93,7 @@ export default function NetworkVerificationPage() {
 
         <form className="card workspace-section workspace-inline-form cp-form" onSubmit={(e) => { e.preventDefault(); if (ready) run(); }} noValidate>
           <div className="ws-grid4">
-            <ClientPrefill clients={clients} value={clientId} onPick={applyClient} />
+            <ClientPrefill clients={clients} value={clientId} onPick={pickClient} />
             <label>ZIP code<input value={zip} onChange={(e) => setZip(e.target.value)} inputMode="numeric" maxLength={5} /></label>
             <label>Income
               <select value={income} onChange={(e) => setIncome(e.target.value)}>

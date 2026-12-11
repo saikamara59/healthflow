@@ -60,7 +60,7 @@ export default function PlanComparisonPage() {
   }, []);
 
   function applyClient(c) {
-    if (!c) return;
+    if (!c) { setClientId(''); return; }
     setClientId(c.id);
     setZip(c.zip_code);
     setAge(c.age);
@@ -69,7 +69,7 @@ export default function PlanComparisonPage() {
     setProcs(c.procedures || []);
   }
   // Working With prefills this Tool; its own Prefill from client overrides it here only.
-  useWorkingWithPrefill(applyClient, () => setClientId(''));
+  const pickClient = useWorkingWithPrefill(applyClient, () => setClientId(''));
 
   function selectPlan(plan, idx) {
     setSelectedPlanId(plan.plan_id);
@@ -171,11 +171,7 @@ export default function PlanComparisonPage() {
               <label>Prefill from client
                 <select
                   value={clientId}
-                  onChange={(e) => {
-                    const c = clientOptions.find((x) => x.id === e.target.value);
-                    if (c) applyClient(c);
-                    else setClientId('');
-                  }}
+                  onChange={(e) => pickClient(clientOptions.find((x) => x.id === e.target.value) || null)}
                 >
                   <option value="">None</option>
                   {clientOptions.map((c) => <option key={c.id} value={c.id}>{c.full_name}, ZIP {c.zip_code}</option>)}
