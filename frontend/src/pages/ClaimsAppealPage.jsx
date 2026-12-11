@@ -14,6 +14,7 @@ import useLayout from '../components/ui/useLayout';
 import SaveToolOutput from '../components/workspace/SaveToolOutput';
 import { RunSteps, SourceRow, ToolResults } from '../components/tools/ToolRun';
 import { TOOL_FLOWS } from '../components/tools/toolFlows';
+import DemoNotice from '../components/DemoNotice';
 
 const SAMPLE = `This letter is to inform you that your claim for MRI of the right shoulder
 performed on 03/14/2026 has been denied.
@@ -213,6 +214,7 @@ export default function ClaimsAppealPage() {
           <div className="ap-inputs">
             <section className="card workspace-section workspace-inline-form">
               <div className="between"><h2>Denial letter</h2><button type="button" className="btn sm" onClick={() => setDenialText(SAMPLE)}>Use sample</button></div>
+              <DemoNotice />
               <textarea className="ec-doc ap-denial" value={denialText} onChange={(e) => setDenialText(e.target.value)} placeholder="Paste the denial letter text…" aria-label="Denial letter" />
               <label>Additional context <span className="workspace-small">optional</span>
                 <textarea rows={5} value={context} maxLength={contextLimit} onChange={(e) => setContext(e.target.value.slice(0, contextLimit))} placeholder="Add referring physician notes, symptom history, or prior failed treatments." />

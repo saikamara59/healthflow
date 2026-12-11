@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Pill, SealCheck, Stethoscope, Warning } from '@phosphor-icons/react';
 import api from '../api/client';
+import { workspaceApi } from '../api/workspace';
 import TopBar from '../components/TopBar';
 import AgentMarkdown from '../components/ui/AgentMarkdown';
 import DrugAutocomplete from '../components/ui/DrugAutocomplete';
@@ -27,7 +28,7 @@ export default function NetworkVerificationPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api.get('/clients').then((d) => setClients(Array.isArray(d) ? d : [])).catch(() => {});
+    workspaceApi.listLinkableClients().then((d) => setClients(Array.isArray(d) ? d : [])).catch(() => {});
   }, []);
 
   function applyClient(c) {

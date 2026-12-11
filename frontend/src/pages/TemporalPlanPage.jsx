@@ -4,6 +4,7 @@ import TopBar from '../components/TopBar';
 import Icon from '../components/ui/Icon';
 import Chip from '../components/ui/Chip';
 import useLayout from '../components/ui/useLayout';
+import { useEnvironment } from '../contexts/EnvironmentContext';
 
 // ── Event-type metadata (client-side; backend returns the enum value) ────────
 
@@ -66,7 +67,11 @@ const daysBetween = (a, b) => {
 
 /** Collects the event details needed to generate a deadline plan. */
 function InputCard({ onSubmit, loading }) {
-  const [mode, setMode] = useState('structured');
+  // Free-text descriptions go to Claude, so they follow the free-text agent
+  // switch (HF-2, ADR 0004); structured events still work when it is off.
+  const { free_text_agents_enabled: freeTextEnabled } = useEnvironment();
+  const [chosenMode, setMode] = useState('structured');
+  const mode = freeTextEnabled ? chosenMode : 'structured';
   const [eventType, setEventType] = useState('sep_job_loss');
   const [triggerDate, setTriggerDate] = useState(todayISO());
   const [planType, setPlanType] = useState('PPO');
@@ -99,13 +104,19 @@ function InputCard({ onSubmit, loading }) {
           >
             Structured
           </button>
-          <button
-            className={`btn sm ${mode === 'freetext' ? 'primary' : 'ghost'}`}
-            onClick={() => setMode('freetext')}
-            type="button"
-          >
-            Free-text
-          </button>
+          {freeTextEnabled ? (
+            <button
+              className={`btn sm ${mode === 'freetext' ? 'primary' : 'ghost'}`}
+              onClick={() => setMode('freetext')}
+              type="button"
+            >
+              Free-text
+            </button>
+          ) : (
+            <span className="muted" style={{ fontSize: 12 }} data-testid="free-text-planning-off">
+              Free-text planning is switched off here
+            </span>
+          )}
         </div>
       </div>
 

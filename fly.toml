@@ -18,6 +18,9 @@ primary_region = 'iad'
   # non-privileged demo broker. No admin is auto-provisioned. The demo password
   # defaults to the value published in the README; override out-of-repo with
   #   fly secrets set DEMO_BROKER_PASSWORD=...
+  # SEED_DEMO also marks this as the Demo: the workspace tells visitors to enter
+  # invented information only, and .github/workflows/demo-reset.yml resets it
+  # to this seeded state every night (scripts/reset_demo.py).
   SEED_DEMO = '1'
   DOCUMENT_UPLOAD_ENABLED = '0'
   # Before deploying, configure dedicated private Tigris bucket/endpoint and

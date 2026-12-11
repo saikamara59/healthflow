@@ -9,6 +9,7 @@ import useLayout from '../components/ui/useLayout';
 import SaveToolOutput from '../components/workspace/SaveToolOutput';
 import { RunStepsCompact, SourceRow } from '../components/tools/ToolRun';
 import { TOOL_FLOWS } from '../components/tools/toolFlows';
+import DemoNotice from '../components/DemoNotice';
 
 const SAMPLE_DOC = `SUMMARY OF BENEFITS: PRIME HMO
 Member Responsibility:
@@ -86,6 +87,7 @@ export default function CoverageTranslatorPage() {
         <div className="phase2-grid ec-grid">
           <section className="card workspace-section workspace-inline-form">
             <div className="between"><h2>Document</h2><button type="button" className="btn sm ghost" onClick={() => setDoc(SAMPLE_DOC)}><ArrowCounterClockwise size={14} weight="duotone" /> Reset to sample</button></div>
+            <DemoNotice />
             <label>Summary of Benefits text
               <textarea className="ec-doc" rows={18} value={doc} onChange={(e) => setDoc(e.target.value)} placeholder="Paste a Summary of Benefits here…" />
             </label>

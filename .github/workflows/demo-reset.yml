@@ -1,0 +1,47 @@
+name: Demo reset
+
+# Every night, return the public Demo to its seeded state (HF-1, ADR 0008):
+# visitor accounts and everything entered in the Demo are removed from the
+# database and the document store, and the demo Broker, Clients, and Demo
+# Documents are restored. The Demo tells visitors this happens.
+#
+# A failed reset fails this workflow, so GitHub notifies the repository owner.
+# The reset is safe to run again: use "Run workflow" to retry by hand.
+on:
+  schedule:
+    # 08:00 UTC is 3 or 4 a.m. in New York, when the Demo is quietest.
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two resets at once. Not the release group: a queued reset would replace
+# a queued release there.
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    name: Reset the Demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1  # 1.6
+
+      - name: Reset to the seeded state
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        # Runs on the Demo machine: the SQLite database lives on its volume, and
+        # seed.py reseeds through the app running beside it.
+        run: flyctl ssh console --app healthflow-demo --command "sh -c 'cd /app && python -m scripts.reset_demo'"
+
+      # Agent sessions (comparison profiles, translation questions) live in the
+      # API process's memory, which the reset above cannot reach. Restarting the
+      # app clears them, so the nightly removal covers them too. Only after a
+      # successful reset: a failed one has already failed this job.
+      - name: Clear in-memory agent sessions
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl apps restart healthflow-demo

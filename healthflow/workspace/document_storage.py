@@ -163,3 +163,16 @@ class S3DocumentStorage:
     def remove(self, key: str) -> None:
         _check_key(key)
         self._client.delete_object(Bucket=self._bucket, Key=key)
+
+
+def storage_from_environment() -> DocumentStorage | None:
+    """The document store this deployment is configured with, or None.
+
+    A bucket wins over a local directory. Shared by the app, seed.py, and the
+    nightly Demo reset, so all three use the same store.
+    """
+    if os.getenv("DOCUMENT_STORAGE_BUCKET"):
+        return S3DocumentStorage.from_environment()
+    if os.getenv("DOCUMENT_STORAGE_DIRECTORY"):
+        return LocalDocumentStorage(Path(os.environ["DOCUMENT_STORAGE_DIRECTORY"]))
+    return None

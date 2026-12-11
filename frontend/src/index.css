@@ -1045,3 +1045,14 @@ html[data-density="compact"] .act-row { padding: 9px 0; }
   padding-top: 13px; border-top: 1px dashed var(--line);
 }
 .why-foot-id-v { font-size: 11.5px; color: var(--ink-3); word-break: break-all; }
+
+/* Demo notice (HF-1): invented information only, removed each night. */
+.demo-notice {
+  display: flex; gap: 8px; align-items: flex-start;
+  margin: 0 0 14px; padding: 10px 12px;
+  border: 1px solid var(--warn); border-radius: var(--radius);
+  background: var(--warn-soft); color: var(--ink-2);
+  font-size: 13px; line-height: 1.45;
+}
+.demo-notice svg { flex: none; margin-top: 2px; color: var(--warn); }
+.demo-notice-banner { margin: 0; border-width: 0 0 1px; border-radius: 0; padding: 8px 20px; }

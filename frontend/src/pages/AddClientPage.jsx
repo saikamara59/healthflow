@@ -5,6 +5,7 @@ import TopBar from '../components/TopBar';
 import Icon from '../components/ui/Icon';
 import useLayout from '../components/ui/useLayout';
 import DrugAutocomplete from '../components/ui/DrugAutocomplete';
+import DemoNotice from '../components/DemoNotice';
 
 /** Collects and submits the details needed to create a client profile. */
 export default function AddClientPage() {
@@ -77,6 +78,7 @@ export default function AddClientPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="card card-pad" style={{ padding: 32 }}>
+          <DemoNotice />
           <div className="eyebrow" style={{ marginBottom: 16 }}>Basics</div>
           <div className="grid-12" style={{ gap: 20 }}>
             <div className="field" style={{ gridColumn: 'span 6' }}>

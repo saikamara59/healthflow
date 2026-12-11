@@ -8,6 +8,7 @@ import Chip from '../components/ui/Chip';
 import Avatar from '../components/ui/Avatar';
 import useLayout from '../components/ui/useLayout';
 import { announceClientsChanged } from '../contexts/WorkingWithContext';
+import DemoNotice from '../components/DemoNotice';
 
 const TABS = ['overview', 'coverage', 'medical', 'activity', 'edit'];
 
@@ -426,6 +427,7 @@ export default function ClientProfilePage() {
         {tab === 'edit' && !client.archived_at && (
           <form onSubmit={handleSave} className="card card-pad" style={{ marginTop: 28, maxWidth: 720 }}>
             <div className="eyebrow" style={{ marginBottom: 16 }}>Edit profile</div>
+            <DemoNotice />
             <div className="grid-2">
               <div className="field">
                 <label className="field-label">Full name</label>

@@ -90,7 +90,7 @@ cp .env.example .env          # Add your ANTHROPIC_API_KEY
 make docker-up                 # Backend + Frontend + Redis
 ```
 
-App at http://localhost (frontend) and http://localhost:8000/docs (API docs).
+App at http://localhost (frontend). Every API endpoint requires a signed-in Broker except a short public list in `healthflow/auth/sign_in_required.py`. The API docs at http://localhost:8000/docs are off by default; set `HEALTHFLOW_ENABLE_API_DOCS=1` in `.env` to turn them on locally.
 
 ---
 
@@ -216,6 +216,8 @@ or tracking on page load (`dnt=1` is set). To swap the clip, change `VIMEO_ID` a
 of `DemoVideoFrame` in `frontend/src/pages/HomePage.jsx`.
 
 ### AI-Powered Agents (Claude)
+
+Each agent endpoint requires a signed-in Broker, and its invocations are recorded against that Broker.
 
 | Feature | Endpoint | Description |
 |---------|----------|-------------|
@@ -409,7 +411,13 @@ Logfire is an optional, metadata-only view. Earlier calls are not backfilled.
 
 ## CLI
 
+Every command calls the API as a signed-in Broker. Sign in with
+`POST /auth/login` and put the returned `access_token` in `HEALTHFLOW_TOKEN`
+(or pass `--token` before the command). Access tokens are short-lived; sign in
+again when the CLI says the token was refused.
+
 ```bash
+export HEALTHFLOW_TOKEN=<access_token from POST /auth/login>
 python -m healthflow.cli compare --zip-code 10001 --age 65 --income low
 python -m healthflow.cli estimate --plan-id H3312-034 --item Metformin --type medication
 python -m healthflow.cli calculate --zip-code 10001 --income low --doctor-visits 12
